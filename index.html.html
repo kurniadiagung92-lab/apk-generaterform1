@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator Soal Google Form Otomatis</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f4f3f8;
+      color: #1f2937;
+    }
+    .gform-accent {
+      border-top: 8px solid #673ab7;
+    }
+    .tab-active {
+      color: #673ab7;
+      border-bottom: 2px solid #673ab7;
+      background-color: #f3e8ff;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- MAINTENANCE BANNER (dikontrol Admin) -->
+  <div id="maintenance-banner" class="hidden bg-amber-600 text-white text-xs sm:text-sm font-medium px-4 py-2 text-center"></div>
+
+  <!-- SCREEN 1: LOGIN & REGISTER -->
+  <section id="auth-screen" class="flex-1 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden gform-accent">
+      <div class="p-6 sm:p-8 space-y-5">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-purple-700 text-white flex items-center justify-center shadow-sm shrink-0">
+            <i data-lucide="file-spreadsheet" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h1 class="text-lg font-bold text-slate-900">Generator Soal Google Form</h1>
+            <p class="text-xs text-slate-500">Masuk ke ruang kerja pribadi Anda</p>
+          </div>
+        </div>
+
+        <!-- Mode Switcher: Login / Daftar -->
+        <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl text-xs font-semibold">
+          <button type="button" id="auth-tab-login" class="py-2 rounded-lg bg-white text-purple-700 shadow-sm transition">Masuk Akun</button>
+          <button type="button" id="auth-tab-register" class="py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">Daftar Akun Baru</button>
+        </div>
+
+        <!-- Form Login -->
+        <form id="form-login" class="space-y-3.5">
+          <div>
+            <label for="login-username" class="block text-xs font-semibold text-slate-700 mb-1">Username atau Email</label>
+            <input type="text" id="login-username" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Contoh: guru1 atau admin" />
+          </div>
+          <div>
+            <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+            <input type="password" id="login-password" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Masukkan password..." />
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span id="auth-mode-badge" class="text-slate-500">Mode: Lokal (Siap Firebase)</span>
+            <button type="button" id="btn-open-forgot-modal" class="text-purple-700 font-semibold hover:underline">Lupa Password?</button>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-purple-700 hover:bg-purple-800 text-white shadow-sm transition">Masuk ke Aplikasi</button>
+        </form>
+
+        <!-- Form Register -->
+        <form id="form-register" class="hidden space-y-3.5">
+          <div>
+            <label for="reg-fullname" class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
+            <input type="text" id="reg-fullname" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Contoh: Budi Santoso, S.Pd." />
+          </div>
+          <div>
+            <label for="reg-username" class="block text-xs font-semibold text-slate-700 mb-1">Username / Email</label>
+            <input type="text" id="reg-username" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Contoh: budi_ipa" />
+          </div>
+          <div>
+            <label for="reg-password" class="block text-xs font-semibold text-slate-700 mb-1">Buat Password</label>
+            <input type="password" id="reg-password" required minlength="4" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Minimal 4 karakter..." />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">Daftar &amp; Masuk</button>
+        </form>
+
+        <!-- Info Akun Uji Coba -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-600 space-y-1">
+          <p class="font-bold text-slate-700">Akun Simulasi Bawaan (data terpisah per akun):</p>
+          <p>&bull; <strong>Admin Pengelola:</strong> <code class="bg-slate-200 px-1 rounded">admin</code> / <code class="bg-slate-200 px-1 rounded">admin2026</code></p>
+          <p>&bull; <strong>Guru 1:</strong> <code class="bg-slate-200 px-1 rounded">guru1</code> / <code class="bg-slate-200 px-1 rounded">guru123</code></p>
+          <p>&bull; <strong>Guru 2:</strong> <code class="bg-slate-200 px-1 rounded">guru2</code> / <code class="bg-slate-200 px-1 rounded">guru123</code></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: MAIN APP SHELL -->
+  <div id="app-shell" class="hidden min-h-screen flex-col">
+
+    <!-- Top Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-purple-700 text-white flex items-center justify-center shadow-sm shrink-0">
+            <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Generator Soal Google Form</h1>
+            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <span>Ruang Kerja: <strong id="current-user-name" class="text-purple-700">-</strong></span>
+              <span id="current-user-role-badge" class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-[10px]">Guru</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="badge-status-gas" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            Belum Terhubung GAS
+          </span>
+
+          <button type="button" id="btn-open-gas-modal" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            <i data-lucide="plug" class="w-4 h-4"></i>
+            <span>Koneksi Apps Script</span>
+          </button>
+
+          <button type="button" id="btn-generate-form" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-purple-700 hover:bg-purple-800 text-white shadow-sm transition">
+            <i data-lucide="rocket" class="w-4 h-4"></i>
+            <span>Buat Google Form</span>
+          </button>
+
+          <button type="button" id="btn-open-bug-modal" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition" title="Laporkan kendala ke Admin">
+            <i data-lucide="life-buoy" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Kendala</span>
+          </button>
+
+          <button type="button" id="btn-logout" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition" title="Keluar akun">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span>Keluar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs & Summary Bar -->
+      <div class="max-w-6xl mx-auto px-4 flex flex-wrap items-center justify-between border-t border-slate-100 bg-slate-50/70">
+        <nav class="flex items-center gap-1 overflow-x-auto" aria-label="Menu Utama">
+          <button type="button" data-tab="editor" class="nav-tab tab-active px-3.5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition">
+            <i data-lucide="list-plus" class="w-4 h-4"></i>
+            <span>Susun Soal</span>
+          </button>
+          <button type="button" data-tab="settings" class="nav-tab px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5 transition">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+            <span>Identitas, Token &amp; Kuis</span>
+          </button>
+          <button type="button" data-tab="preview" class="nav-tab px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5 transition">
+            <i data-lucide="eye" class="w-4 h-4"></i>
+            <span>Pratinjau Form</span>
+          </button>
+          <button type="button" data-tab="admin" id="nav-tab-admin" class="nav-tab hidden px-3.5 py-2.5 text-xs sm:text-sm font-medium text-rose-700 hover:text-rose-900 whitespace-nowrap items-center gap-1.5 transition">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>Panel Admin</span>
+            <span id="admin-alert-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">0</span>
+          </button>
+        </nav>
+
+        <div class="flex items-center gap-3 py-2 text-xs text-slate-600">
+          <span class="inline-flex items-center gap-1 bg-white px-2.5 py-1 rounded-md border border-slate-200">
+            <strong id="stat-total-questions" class="text-purple-700">0</strong> Soal
+          </span>
+          <span class="inline-flex items-center gap-1 bg-white px-2.5 py-1 rounded-md border border-slate-200">
+            Total Bobot: <strong id="stat-total-points" class="text-purple-700">0</strong> Poin
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+      <!-- TAB 1: EDITOR SOAL -->
+      <section id="panel-editor" class="space-y-5">
+        <!-- Form Header Summary Card -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 gform-accent p-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex-1 space-y-2">
+              <input type="text" id="input-form-title" class="w-full text-xl sm:text-2xl font-bold text-slate-900 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-purple-600 focus:outline-none pb-1 transition" placeholder="Judul Ujian / Kuis..." />
+              <input type="text" id="input-form-desc" class="w-full text-sm text-slate-600 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-purple-600 focus:outline-none pb-1 transition" placeholder="Deskripsi atau petunjuk pengerjaan untuk siswa..." />
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" id="btn-open-import-modal" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">
+                <i data-lucide="clipboard-paste" class="w-4 h-4"></i>
+                <span>Impor Teks Massal</span>
+              </button>
+              <button type="button" id="btn-open-keys-modal" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition">
+                <i data-lucide="key-round" class="w-4 h-4"></i>
+                <span>Upload Kunci Jawaban</span>
+              </button>
+              <button type="button" id="btn-clear-questions" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                <span>Kosongkan</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Add Question Toolbar -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider mr-1">Tambah Soal:</span>
+            <button type="button" data-add-type="pg" class="btn-add-q inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 transition">
+              <i data-lucide="circle-dot" class="w-4 h-4"></i>
+              <span>Pilihan Ganda</span>
+            </button>
+            <button type="button" data-add-type="isian" class="btn-add-q inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition">
+              <i data-lucide="text-cursor-input" class="w-4 h-4"></i>
+              <span>Isian Singkat</span>
+            </button>
+            <button type="button" data-add-type="jodoh" class="btn-add-q inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition">
+              <i data-lucide="git-compare" class="w-4 h-4"></i>
+              <span>Menjodohkan</span>
+            </button>
+            <button type="button" data-add-type="esai" class="btn-add-q inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 transition">
+              <i data-lucide="align-left" class="w-4 h-4"></i>
+              <span>Esai / Uraian</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2 text-xs">
+            <label for="select-default-opsi" class="text-slate-600 font-medium">Default Opsi PG:</label>
+            <select id="select-default-opsi" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500">
+              <option value="3">3 Opsi (A–C / SD)</option>
+              <option value="4" selected>4 Opsi (A–D / SMP)</option>
+              <option value="5">5 Opsi (A–E / SMA)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Filter Tampilan Soal -->
+        <div class="flex flex-wrap items-center gap-2" id="question-filter-bar">
+          <span class="text-xs font-semibold text-slate-500 mr-1">Tampilkan:</span>
+          <button type="button" data-filter="all" class="btn-filter-q px-3 py-1 rounded-full text-xs font-semibold bg-purple-700 text-white transition">Semua (<span data-count="all">0</span>)</button>
+          <button type="button" data-filter="pg" class="btn-filter-q px-3 py-1 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">Pilihan Ganda (<span data-count="pg">0</span>)</button>
+          <button type="button" data-filter="isian" class="btn-filter-q px-3 py-1 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">Isian Singkat (<span data-count="isian">0</span>)</button>
+          <button type="button" data-filter="jodoh" class="btn-filter-q px-3 py-1 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">Menjodohkan (<span data-count="jodoh">0</span>)</button>
+          <button type="button" data-filter="esai" class="btn-filter-q px-3 py-1 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">Esai / Uraian (<span data-count="esai">0</span>)</button>
+        </div>
+
+        <!-- Questions List Container -->
+        <div id="questions-container" class="space-y-4"></div>
+      </section>
+
+      <!-- TAB 2: IDENTITAS, TOKEN & PENGATURAN KUIS -->
+      <section id="panel-settings" class="hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+          <!-- Card: Identitas Siswa & Token -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <div class="flex items-center gap-2.5 pb-3 border-b border-slate-100">
+              <div class="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center">
+                <i data-lucide="user-check" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Halaman 1: Identitas Siswa &amp; Token</h2>
+                <p class="text-xs text-slate-500">Siswa wajib mengisi halaman ini sebelum masuk ke soal</p>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <label for="input-mapel" class="block text-xs font-semibold text-slate-700 mb-1">Mata Pelajaran</label>
+                <input type="text" id="input-mapel" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Contoh: Informatika / Matematika" />
+              </div>
+
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div>
+                  <p class="text-sm font-semibold text-slate-800">Tampilkan Field Nama Lengkap</p>
+                  <p class="text-xs text-slate-500">Pertanyaan isian singkat wajib diisi siswa</p>
+                </div>
+                <input type="checkbox" id="chk-ask-name" class="w-4 h-4 accent-purple-700 rounded cursor-pointer" />
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-sm font-semibold text-slate-800">Tampilkan Field Kelas / Rombel</p>
+                    <p class="text-xs text-slate-500">Isi daftar kelas dipisah koma untuk dropdown, atau kosongkan untuk isian bebas</p>
+                  </div>
+                  <input type="checkbox" id="chk-ask-class" class="w-4 h-4 accent-purple-700 rounded cursor-pointer" />
+                </div>
+                <input type="text" id="input-class-list" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Contoh: VII-A, VII-B, VII-C (kosongkan jika ketik manual)" />
+              </div>
+
+              <div class="p-3 rounded-xl bg-purple-50/60 border border-purple-200 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-sm font-semibold text-purple-900">Aktifkan Token Ujian</p>
+                    <p class="text-xs text-purple-700">Google Form menolak lanjut jika token tidak cocok</p>
+                  </div>
+                  <input type="checkbox" id="chk-use-token" class="w-4 h-4 accent-purple-700 rounded cursor-pointer" />
+                </div>
+                <div class="flex items-center gap-2">
+                  <input type="text" id="input-token-code" class="flex-1 rounded-lg border border-purple-300 bg-white px-3 py-1.5 text-sm font-mono font-bold uppercase tracking-wider text-purple-900 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="MISAL: UAS2026" />
+                  <button type="button" id="btn-random-token" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-700 hover:bg-purple-800 text-white transition">Acak</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card: Pengaturan Kuis & Acak -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <div class="flex items-center gap-2.5 pb-3 border-b border-slate-100">
+              <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center">
+                <i data-lucide="award" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Pengaturan Kuis &amp; Pengacakan</h2>
+                <p class="text-xs text-slate-500">Atur penilaian otomatis, acak soal, dan acak opsi jawaban</p>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div>
+                  <p class="text-sm font-semibold text-slate-800">Jadikan Kuis Otomatis</p>
+                  <p class="text-xs text-slate-500">Mengaktifkan kunci jawaban &amp; bobot poin di Google Form</p>
+                </div>
+                <input type="checkbox" id="chk-is-quiz" class="w-4 h-4 accent-purple-700 rounded cursor-pointer" />
+              </div>
+
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div>
+                  <p class="text-sm font-semibold text-slate-800">Acak Urutan Soal</p>
+                  <p class="text-xs text-slate-500">Urutan soal diacak otomatis untuk setiap siswa</p>
+                </div>
+                <input type="checkbox" id="chk-shuffle-questions" class="w-4 h-4 accent-purple-700 rounded cursor-pointer" />
+              </div>
+
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div>
+                  <p class="text-sm font-semibold text-slate-800">Acak Urutan Opsi Pilihan Ganda</p>
+                  <p class="text-xs text-slate-500">Opsi A–E diacak saat form dibuat (kunci tetap akurat)</p>
+                </div>
+                <input type="checkbox" id="chk-shuffle-options" class="w-4 h-4 accent-purple-700 rounded cursor-pointer" />
+              </div>
+
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div>
+                  <p class="text-sm font-semibold text-slate-800">Wajibkan Semua Soal Diisi</p>
+                  <p class="text-xs text-slate-500">Menandai seluruh soal sebagai wajib (*Required*)</p>
+                </div>
+                <input type="checkbox" id="chk-require-all" class="w-4 h-4 accent-purple-700 rounded cursor-pointer" />
+              </div>
+
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div>
+                  <p class="text-sm font-semibold text-slate-800">Kumpulkan Email Siswa</p>
+                  <p class="text-xs text-slate-500">Mencatat email akun Google responden secara otomatis</p>
+                </div>
+                <input type="checkbox" id="chk-collect-email" class="w-4 h-4 accent-purple-700 rounded cursor-pointer" />
+              </div>
+            </div>
+
+            <!-- Backup / Restore JSON -->
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs text-slate-500">Simpan atau muat ulang bank soal (.json):</span>
+              <div class="flex items-center gap-2">
+                <button type="button" id="btn-export-json" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span>Export JSON</span>
+                </button>
+                <label class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer transition">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                  <span>Import JSON</span>
+                  <input type="file" id="input-import-json" accept=".json" class="hidden" />
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: PRATINJAU GOOGLE FORM -->
+      <section id="panel-preview" class="hidden max-w-3xl mx-auto space-y-5">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-xs text-amber-800 flex items-center gap-2">
+          <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
+          <span>Ini adalah simulasi tampilan Google Form yang akan dibuat di Google Drive Anda.</span>
+        </div>
+        <div id="preview-container" class="space-y-4"></div>
+      </section>
+
+      <!-- TAB 4: PANEL ADMIN PENGELOLA -->
+      <section id="panel-admin" class="hidden space-y-5">
+        <!-- Ringkasan Admin -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <p class="text-xs font-semibold text-slate-500">Total Pengguna Terdaftar</p>
+            <p id="admin-stat-users" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <p class="text-xs font-semibold text-slate-500">Permintaan Reset Password</p>
+            <p id="admin-stat-resets" class="text-2xl font-bold text-amber-600 mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <p class="text-xs font-semibold text-slate-500">Laporan Kendala / Error Aktif</p>
+            <p id="admin-stat-bugs" class="text-2xl font-bold text-rose-600 mt-1">0</p>
+          </div>
+        </div>
+
+        <!-- Kelola Pengguna & Lupa Password -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Kelola Akun Pengguna &amp; Bantuan Lupa Password</h2>
+              <p class="text-xs text-slate-500">Pengguna biasa hanya melihat bank soal miliknya sendiri; Admin dapat mereset password atau menonaktifkan akun.</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-2.5 pr-3">Nama Lengkap</th>
+                  <th class="py-2.5 px-3">Username</th>
+                  <th class="py-2.5 px-3">Peran</th>
+                  <th class="py-2.5 px-3">Status</th>
+                  <th class="py-2.5 pl-3 text-right">Aksi Admin</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Laporan Kendala & Error Log + Pengaturan Firebase/Perawatan -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+            <h2 class="text-base font-bold text-slate-900">Laporan Kendala &amp; Log Error</h2>
+            <p class="text-xs text-slate-500">Laporan dari pengguna dan catatan error teknis aplikasi muncul di sini.</p>
+            <div id="admin-bugs-list" class="space-y-2.5 max-h-72 overflow-y-auto"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <h2 class="text-base font-bold text-slate-900">Perawatan Aplikasi &amp; Koneksi Firebase</h2>
+            <div class="space-y-2">
+              <label for="input-maintenance-msg" class="block text-xs font-semibold text-slate-700">Banner Pengumuman / Maintenance (tampil ke semua user):</label>
+              <div class="flex gap-2">
+                <input type="text" id="input-maintenance-msg" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Kosongkan jika tidak ada pengumuman..." />
+                <button type="button" id="btn-save-maintenance" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white">Simpan</button>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-slate-100">
+              <label for="input-firebase-cfg" class="block text-xs font-semibold text-slate-700">Konfigurasi Firebase (untuk Online Multi-User):</label>
+              <textarea id="input-firebase-cfg" rows="4" class="w-full rounded-xl border border-slate-300 p-2.5 text-[11px] font-mono focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder='{ "apiKey": "...", "authDomain": "...", "databaseURL": "...", "projectId": "..." }'></textarea>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <button type="button" id="btn-copy-fb-rules" class="text-xs font-semibold text-purple-700 hover:underline">Salin Security Rules Firebase</button>
+                <button type="button" id="btn-save-fb-cfg" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-purple-700 hover:bg-purple-800 text-white">Simpan Config</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL: LUPA PASSWORD -->
+  <div id="modal-forgot" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Bantuan Lupa Password</h3>
+        <button type="button" data-close-modal="modal-forgot" class="p-1 rounded-lg text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-600">Masukkan username Anda. Permintaan akan dikirim ke <strong>Admin Pengelola</strong> untuk dibantu reset passwordnya.</p>
+      <input type="text" id="input-forgot-username" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Username Anda..." />
+      <div class="flex justify-end gap-2">
+        <button type="button" data-close-modal="modal-forgot" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-700">Batal</button>
+        <button type="button" id="btn-submit-forgot" class="px-4 py-2 rounded-xl text-xs font-semibold bg-purple-700 hover:bg-purple-800 text-white">Kirim Permintaan ke Admin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LAPORKAN KENDALA -->
+  <div id="modal-bug" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Laporkan Kendala / Error</h3>
+        <button type="button" data-close-modal="modal-bug" class="p-1 rounded-lg text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <textarea id="textarea-bug-report" rows="4" class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Jelaskan kendala atau error yang Anda alami..."></textarea>
+      <div class="flex justify-end gap-2">
+        <button type="button" data-close-modal="modal-bug" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-700">Batal</button>
+        <button type="button" id="btn-submit-bug" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white">Kirim ke Admin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN RESET PASSWORD -->
+  <div id="modal-admin-reset" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Reset Password Pengguna</h3>
+        <button type="button" data-close-modal="modal-admin-reset" class="p-1 rounded-lg text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-600">Masukkan password sementara baru untuk akun <strong id="reset-target-label">-</strong>:</p>
+      <input type="text" id="input-admin-new-pass" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Contoh: reset123" />
+      <div class="flex justify-end gap-2">
+        <button type="button" data-close-modal="modal-admin-reset" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-700">Batal</button>
+        <button type="button" id="btn-confirm-admin-reset" class="px-4 py-2 rounded-xl text-xs font-semibold bg-purple-700 hover:bg-purple-800 text-white">Simpan Password Baru</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: KONEKSI GOOGLE APPS SCRIPT & PANDUAN -->
+  <div id="modal-gas" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center">
+            <i data-lucide="plug" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Hubungkan ke Google Apps Script</h3>
+            <p class="text-xs text-slate-500">Cukup 1 kali setup agar tombol "Buat Google Form" otomatis jalan</p>
+          </div>
+        </div>
+        <button type="button" data-close-modal="modal-gas" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 text-sm">
+        <div class="space-y-2">
+          <label for="input-gas-url" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">1. Tempel URL Web App Google Apps Script</label>
+          <div class="flex gap-2">
+            <input type="url" id="input-gas-url" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="https://script.google.com/macros/s/.../exec" />
+            <button type="button" id="btn-test-gas-url" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition shrink-0">Tes</button>
+            <button type="button" id="btn-save-gas-url" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-purple-700 hover:bg-purple-800 text-white transition shrink-0">Simpan URL</button>
+          </div>
+          <p class="text-xs text-slate-500">URL ini tersimpan khusus untuk akun Anda.</p>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-2.5">
+          <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider">2. Cara Mendapatkan URL Web App (1 Kali Saja)</h4>
+          <ol class="list-decimal list-inside space-y-1.5 text-xs text-slate-700 leading-relaxed">
+            <li>Klik tombol <strong>Salin Kode Jembatan (Code.gs)</strong> di bawah ini.</li>
+            <li>Buka <a href="https://script.google.com" target="_blank" rel="noopener noreferrer" class="text-purple-700 font-semibold underline">script.google.com</a> (jika error/gangguan, buka lewat <strong>Mode Samaran / Incognito</strong> dengan 1 akun Google saja).</li>
+            <li>Klik <strong>Proyek Baru (New Project)</strong>, hapus isi bawaan, lalu tempel kode yang sudah disalin dan simpan (<code class="bg-slate-200 px-1 rounded">Ctrl + S</code>).</li>
+            <li>Klik <strong>Terapkan (Deploy) &rarr; Deployment baru (New deployment)</strong> &rarr; pilih jenis <strong>Aplikasi web (Web app)</strong>.</li>
+            <li>Pada <em>Yang memiliki akses (Who has access)</em> pilih <strong>Siapa saja (Anyone)</strong>, klik <strong>Terapkan</strong>, lalu berikan izin akses Google Drive/Forms.</li>
+            <li>Salin <strong>URL aplikasi web</strong> yang berakhiran <code class="bg-slate-200 px-1 rounded">/exec</code> dan tempelkan ke kotak di atas.</li>
+          </ol>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Kode Jembatan Google Apps Script (Code.gs)</span>
+            <button type="button" id="btn-copy-gas-bridge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Salin Kode Jembatan</span>
+            </button>
+          </div>
+          <pre id="gas-bridge-code" class="bg-slate-900 text-slate-100 rounded-xl p-3.5 text-[11px] leading-relaxed overflow-x-auto max-h-52 font-mono"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPOR TEKS MASSAL -->
+  <div id="modal-import" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Impor Soal Pilihan Ganda dari Teks</h3>
+          <p class="text-xs text-slate-500">Tempel soal dari Word / Notepad, tandai kunci jawaban dengan tanda bintang (*) atau baris Kunci:</p>
+        </div>
+        <button type="button" data-close-modal="modal-import" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-3">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 font-mono whitespace-pre-line">Contoh format:
+1. Ibu kota Provinsi Aceh adalah...
+A. Medan
+B. Banda Aceh *
+C. Padang
+D. Palembang</div>
+        <textarea id="textarea-bulk-import" rows="10" class="w-full rounded-xl border border-slate-300 p-3 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Tempel daftar soal pilihan ganda di sini..."></textarea>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" data-close-modal="modal-import" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700">Batal</button>
+          <button type="button" id="btn-process-import" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">Tambahkan ke Daftar Soal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: UPLOAD / IMPOR KUNCI JAWABAN -->
+  <div id="modal-import-keys" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center">
+            <i data-lucide="key-round" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Upload / Impor Kunci Jawaban</h3>
+            <p class="text-xs text-slate-500">Mendukung Pilihan Ganda, Isian Singkat, Menjodohkan, dan Esai sekaligus berdasarkan nomor soal</p>
+          </div>
+        </div>
+        <button type="button" data-close-modal="modal-import-keys" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-3">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 font-mono whitespace-pre-line">Contoh format (per baris sesuai nomor soal):
+1. B                        (Pilihan Ganda: A–E)
+2. URL                      (Isian Singkat)
+3. Pengolah Kata; Pengolah Angka; Peramban Web   (Menjodohkan: pisahkan dengan ;)
+4. Hardware adalah fisik, software adalah program  (Esai / Pedoman)</div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-slate-700">Pilih file (.txt / .csv) atau ketik/tempel langsung:</span>
+          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 cursor-pointer transition">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span>Pilih File Kunci (.txt / .csv)</span>
+            <input type="file" id="input-upload-keys-file" accept=".txt,.csv" class="hidden" />
+          </label>
+        </div>
+
+        <textarea id="textarea-bulk-keys" rows="9" class="w-full rounded-xl border border-slate-300 p-3 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="1. B&#10;2. URL&#10;3. Pengolah Kata; Pengolah Angka; Peramban Web&#10;4. Pedoman jawaban esai..."></textarea>
+
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" data-close-modal="modal-import-keys" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700">Batal</button>
+          <button type="button" id="btn-process-keys" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Terapkan Kunci Jawaban</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: HASIL PEMBUATAN GOOGLE FORM / SKRIP MANUAL -->
+  <div id="modal-result" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div id="result-icon-box" class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+          </div>
+          <h3 id="result-modal-title" class="text-base font-bold text-slate-900">Google Form Berhasil Dibuat!</h3>
+        </div>
+        <button type="button" data-close-modal="modal-result" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="result-modal-body" class="p-5 overflow-y-auto space-y-4 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      const USERS_KEY = 'gform_users_registry_v1';
+      const SESSION_KEY = 'gform_active_session_v1';
+      const ADMIN_BUGS_KEY = 'gform_admin_bugs_v1';
+      const MAINTENANCE_KEY = 'gform_maintenance_msg_v1';
+      const FB_CFG_KEY = 'gform_firebase_cfg_v1';
+
+      // Untuk mode online permanen nanti, tempelkan firebaseConfig Anda di sini:
+      const DEFAULT_FIREBASE_CONFIG = null;
+
+      const FIREBASE_RULES_TEMPLATE = `{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('admins/' + auth.uid).exists())",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "admin_logs": {
+      ".read": "auth != null && root.child('admins/' + auth.uid).exists()",
+      ".write": "auth != null"
+    }
+  }
+}`;
+
+      const BRIDGE_CODE = `function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents);
+    var result = createGoogleFormFromPayload(data);
+    return ContentService.createTextOutput(JSON.stringify(result))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({
+      status: 'error',
+      message: err.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet() {
+  return ContentService.createTextOutput(JSON.stringify({
+    status: 'ok',
+    message: 'Jembatan Generator Soal Google Form aktif!'
+  })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function shuffleArray_(arr) {
+  var copy = arr.slice();
+  for (var i = copy.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = tmp;
+  }
+  return copy;
+}
+
+function createGoogleFormFromPayload(cfg) {
+  var title = cfg.title || 'Ujian Sekolah';
+  var form = FormApp.create(title);
+  var desc = cfg.description || '';
+  if (cfg.subject) {
+    desc = 'Mata Pelajaran: ' + cfg.subject + (desc ? '\\n' + desc : '');
+  }
+  form.setDescription(desc);
+  form.setIsQuiz(Boolean(cfg.isQuiz));
+  form.setShuffleQuestions(Boolean(cfg.shuffleQuestions));
+  form.setCollectEmail(Boolean(cfg.collectEmail));
+
+  var hasIdentity = cfg.askName || cfg.askClass || (cfg.useToken && cfg.tokenCode);
+  if (hasIdentity) {
+    var sec1 = form.addSectionHeaderItem();
+    sec1.setTitle('Identitas Peserta Ujian');
+    sec1.setHelpText('Lengkapi data diri Anda dengan benar sebelum memulai soal.');
+
+    if (cfg.askName) {
+      form.addTextItem().setTitle('Nama Lengkap').setRequired(true);
+    }
+
+    if (cfg.askClass) {
+      if (cfg.classList && cfg.classList.length > 0) {
+        var clsItem = form.addListItem().setTitle('Kelas / Rombel').setRequired(true);
+        clsItem.setChoiceValues(cfg.classList);
+      } else {
+        form.addTextItem().setTitle('Kelas / Rombel').setRequired(true);
+      }
+    }
+
+    if (cfg.useToken && cfg.tokenCode) {
+      var tokenItem = form.addTextItem().setTitle('Token Ujian').setRequired(true);
+      var escaped = cfg.tokenCode.replace(/[.*+?^\${}()|[\\]\\\\]/g, '\\\\$&');
+      var validation = FormApp.createTextValidation()
+        .setHelpText('Token salah! Periksa kembali token dari pengawas ujian.')
+        .requireTextMatchesPattern('^' + escaped + '$')
+        .build();
+      tokenItem.setValidation(validation);
+    }
+
+    var page2 = form.addPageBreakItem();
+    page2.setTitle('Bagian Soal');
+    page2.setHelpText('Kerjakan seluruh soal berikut dengan teliti.');
+  }
+
+  var questions = cfg.questions || [];
+  var totalPoints = 0;
+
+  for (var i = 0; i < questions.length; i++) {
+    var q = questions[i];
+    var pts = Number(q.points) || 0;
+    totalPoints += pts;
+
+    if (q.type === 'pg') {
+      var mc = form.addMultipleChoiceItem();
+      mc.setTitle(q.text || ('Soal ' + (i + 1)));
+      mc.setRequired(Boolean(cfg.requireAll));
+      if (cfg.isQuiz) mc.setPoints(pts);
+
+      var opts = (q.options || []).map(function (optText, idx) {
+        return { text: optText || ('Opsi ' + (idx + 1)), isCorrect: idx === Number(q.correctIndex) };
+      });
+      if (cfg.shuffleOptions) {
+        opts = shuffleArray_(opts);
+      }
+      var choices = opts.map(function (o) {
+        return mc.createChoice(o.text, cfg.isQuiz ? o.isCorrect : false);
+      });
+      mc.setChoices(choices);
+    } else if (q.type === 'isian') {
+      var shortItem = form.addTextItem();
+      shortItem.setTitle(q.text || ('Isian ' + (i + 1)));
+      shortItem.setRequired(Boolean(cfg.requireAll));
+      if (cfg.isQuiz) {
+        shortItem.setPoints(pts);
+        if (q.answer) {
+          shortItem.setGeneralFeedback(
+            FormApp.createFeedback().setText('Kunci jawaban: ' + q.answer).build()
+          );
+        }
+      }
+    } else if (q.type === 'jodoh') {
+      var grid = form.addGridItem();
+      var titleText = (q.text || 'Jodohkan pernyataan berikut dengan pasangan yang tepat');
+      if (cfg.isQuiz && pts > 0) {
+        titleText += ' (Bobot: ' + pts + ' poin)';
+      }
+      grid.setTitle(titleText);
+      grid.setRequired(Boolean(cfg.requireAll));
+      var pairs = q.pairs || [];
+      var rows = pairs.map(function (p) { return p.left || '-'; });
+      var cols = pairs.map(function (p) { return p.right || '-'; });
+      if (cfg.shuffleOptions) {
+        cols = shuffleArray_(cols);
+      }
+      grid.setRows(rows);
+      grid.setColumns(cols);
+    } else if (q.type === 'esai') {
+      var para = form.addParagraphTextItem();
+      para.setTitle(q.text || ('Esai ' + (i + 1)));
+      para.setRequired(Boolean(cfg.requireAll));
+      if (cfg.isQuiz) {
+        para.setPoints(pts);
+        if (q.answer) {
+          para.setGeneralFeedback(
+            FormApp.createFeedback().setText('Pedoman jawaban: ' + q.answer).build()
+          );
+        }
+      }
+    }
+  }
+
+  return {
+    status: 'success',
+    title: title,
+    editUrl: form.getEditUrl(),
+    publishedUrl: form.getPublishedUrl(),
+    questionCount: questions.length,
+    totalPoints: totalPoints
+  };
+}`;
+
+      const DEFAULT_USERS = [
+        { username: 'admin', fullName: 'Admin Pengelola', password: 'admin2026', role: 'admin', active: true, resetRequested: false },
+        { username: 'guru1', fullName: 'Budi Santoso (Guru)', password: 'guru123', role: 'user', active: true, resetRequested: false },
+        { username: 'guru2', fullName: 'Siti Aminah (Guru)', password: 'guru123', role: 'user', active: true, resetRequested: false }
+      ];
+
+      function makeDefaultState(userLabel) {
+        return {
+          title: 'Ujian Akhir Semester - Informatika',
+          description: 'Bacalah setiap soal dengan teliti sebelum memilih atau menuliskan jawaban.',
+          subject: 'Informatika',
+          askName: true,
+          askClass: true,
+          classListText: 'VII-A, VII-B, VII-C, VIII-A, VIII-B',
+          useToken: true,
+          tokenCode: 'UAS2026',
+          isQuiz: true,
+          shuffleQuestions: true,
+          shuffleOptions: true,
+          requireAll: true,
+          collectEmail: false,
+          defaultOptionCount: 4,
+          questions: [
+            {
+              id: 'q_' + Date.now() + '_1',
+              type: 'pg',
+              text: 'Perangkat keras komputer yang berfungsi sebagai otak pemrosesan data disebut...',
+              options: ['RAM', 'CPU / Processor', 'Harddisk', 'Monitor'],
+              correctIndex: 1,
+              points: 5
+            },
+            {
+              id: 'q_' + Date.now() + '_2',
+              type: 'isian',
+              text: 'Singkatan dari Uniform Resource Locator adalah...',
+              answer: 'URL',
+              points: 5
+            },
+            {
+              id: 'q_' + Date.now() + '_3',
+              type: 'jodoh',
+              text: 'Jodohkan perangkat lunak berikut dengan fungsinya yang tepat:',
+              pairs: [
+                { left: 'Microsoft Word', right: 'Pengolah Kata' },
+                { left: 'Microsoft Excel', right: 'Pengolah Angka' },
+                { left: 'Google Chrome', right: 'Peramban Web' }
+              ],
+              points: 10
+            },
+            {
+              id: 'q_' + Date.now() + '_4',
+              type: 'esai',
+              text: 'Jelaskan secara singkat perbedaan antara perangkat keras (hardware) dan perangkat lunak (software) beserta masing-masing 2 contohnya!',
+              answer: 'Hardware adalah komponen fisik komputer (CPU, keyboard), sedangkan software adalah program yang dijalankan (Windows, browser).',
+              points: 15
+            }
+          ]
+        };
+      }
+
+      let currentUser = null;
+      let state = makeDefaultState();
+      let gasUrl = '';
+      let activeFilter = 'all';
+      let resetTargetUsername = null;
+
+      function getStorageKeyForUser(username) {
+        return 'gform_user_data_' + String(username || 'guest').toLowerCase();
+      }
+
+      function getGasKeyForUser(username) {
+        return 'gform_user_gas_' + String(username || 'guest').toLowerCase();
+      }
+
+      function loadUsers() {
+        try {
+          const raw = localStorage.getItem(USERS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+        } catch (e) {}
+        saveUsers(DEFAULT_USERS);
+        return JSON.parse(JSON.stringify(DEFAULT_USERS));
+      }
+
+      function saveUsers(users) {
+        try {
+          localStorage.setItem(USERS_KEY, JSON.stringify(users));
+        } catch (e) {}
+      }
+
+      function loadBugs() {
+        try {
+          const raw = localStorage.getItem(ADMIN_BUGS_KEY);
+          if (raw) return JSON.parse(raw) || [];
+        } catch (e) {}
+        return [];
+      }
+
+      function saveBugs(bugs) {
+        try {
+          localStorage.setItem(ADMIN_BUGS_KEY, JSON.stringify(bugs));
+        } catch (e) {}
+      }
+
+      function logErrorToAdmin(source, message) {
+        const bugs = loadBugs();
+        bugs.unshift({
+          id: 'bug_' + Date.now(),
+          user: currentUser ? currentUser.username : 'Sistem',
+          type: source,
+          message: String(message || ''),
+          time: new Date().toLocaleString('id-ID'),
+          resolved: false
+        });
+        saveBugs(bugs.slice(0, 50));
+        if (currentUser && currentUser.role === 'admin') renderAdminPanel();
+      }
+
+      window.addEventListener('error', (ev) => {
+        logErrorToAdmin('Error Sistem', ev.message || 'Terjadi kesalahan skrip');
+      });
+
+      function loadUserState(username) {
+        try {
+          const raw = localStorage.getItem(getStorageKeyForUser(username));
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.questions)) return parsed;
+          }
+        } catch (e) {}
+        return makeDefaultState(username);
+      }
+
+      function saveState() {
+        if (!currentUser) return;
+        try {
+          localStorage.setItem(getStorageKeyForUser(currentUser.username), JSON.stringify(state));
+        } catch (e) {}
+        updateStats();
+      }
+
+      function loadGasUrl(username) {
+        try {
+          return localStorage.getItem(getGasKeyForUser(username)) || '';
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function saveGasUrl(url) {
+        gasUrl = (url || '').trim();
+        if (currentUser) {
+          try {
+            localStorage.setItem(getGasKeyForUser(currentUser.username), gasUrl);
+          } catch (e) {}
+        }
+        updateGasBadge();
+      }
+
+      function showToast(msg, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const colors = {
+          success: 'bg-emerald-700 text-white',
+          error: 'bg-rose-700 text-white',
+          info: 'bg-slate-800 text-white'
+        };
+        el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 transition-all ${colors[type] || colors.info}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => el.remove(), 250);
+        }, 2800);
+      }
+
+      function copyToClipboard(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast(successMsg || 'Berhasil disalin!', 'success');
+          }).catch(() => fallbackCopy(text, successMsg));
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg || 'Berhasil disalin!', 'success');
+        } catch (e) {
+          showToast('Gagal menyalin otomatis. Silakan salin manual.', 'error');
+        }
+        ta.remove();
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function refreshMaintenanceBanner() {
+        let msg = '';
+        try { msg = localStorage.getItem(MAINTENANCE_KEY) || ''; } catch (e) {}
+        const banner = document.getElementById('maintenance-banner');
+        const input = document.getElementById('input-maintenance-msg');
+        if (input) input.value = msg;
+        if (msg.trim()) {
+          banner.textContent = 'Info Admin: ' + msg.trim();
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+
+      function enterWorkspace(user) {
+        currentUser = user;
+        try {
+          localStorage.setItem(SESSION_KEY, user.username);
+        } catch (e) {}
+
+        state = loadUserState(user.username);
+        gasUrl = loadGasUrl(user.username);
+        activeFilter = 'all';
+
+        document.getElementById('auth-screen').classList.add('hidden');
+        document.getElementById('app-shell').classList.remove('hidden');
+        document.getElementById('app-shell').classList.add('flex');
+
+        document.getElementById('current-user-name').textContent = user.fullName || user.username;
+        const roleBadge = document.getElementById('current-user-role-badge');
+        const adminTab = document.getElementById('nav-tab-admin');
+        if (user.role === 'admin') {
+          roleBadge.textContent = 'Admin Pengelola';
+          roleBadge.className = 'px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[10px]';
+          adminTab.classList.remove('hidden');
+          adminTab.classList.add('flex');
+          renderAdminPanel();
+        } else {
+          roleBadge.textContent = 'Pengguna';
+          roleBadge.className = 'px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 font-semibold text-[10px]';
+          adminTab.classList.add('hidden');
+          adminTab.classList.remove('flex');
+        }
+
+        // Switch back to editor tab safely
+        switchTab('editor');
+        syncSettingsInputs();
+        updateGasBadge();
+        renderQuestions();
+        refreshMaintenanceBanner();
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function logoutWorkspace() {
+        currentUser = null;
+        try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+        document.getElementById('app-shell').classList.add('hidden');
+        document.getElementById('app-shell').classList.remove('flex');
+        document.getElementById('auth-screen').classList.remove('hidden');
+        document.getElementById('login-password').value = '';
+        showToast('Anda telah keluar dari akun.', 'info');
+      }
+
+      function switchTab(target) {
+        document.querySelectorAll('.nav-tab').forEach(b => {
+          b.classList.remove('tab-active', 'font-semibold');
+          b.classList.add('text-slate-600', 'font-medium');
+        });
+        const activeBtn = document.querySelector(`.nav-tab[data-tab="${target}"]`);
+        if (activeBtn) {
+          activeBtn.classList.add('tab-active', 'font-semibold');
+          activeBtn.classList.remove('text-slate-600', 'font-medium');
+        }
+        document.getElementById('panel-editor').classList.toggle('hidden', target !== 'editor');
+        document.getElementById('panel-settings').classList.toggle('hidden', target !== 'settings');
+        document.getElementById('panel-preview').classList.toggle('hidden', target !== 'preview');
+        document.getElementById('panel-admin').classList.toggle('hidden', target !== 'admin');
+        if (target === 'preview') renderPreview();
+        if (target === 'admin' && currentUser && currentUser.role === 'admin') renderAdminPanel();
+      }
+
+      function renderAdminPanel() {
+        const users = loadUsers();
+        const bugs = loadBugs();
+        const pendingResets = users.filter(u => u.resetRequested).length;
+        const activeBugs = bugs.filter(b => !b.resolved).length;
+
+        document.getElementById('admin-stat-users').textContent = users.length;
+        document.getElementById('admin-stat-resets').textContent = pendingResets;
+        document.getElementById('admin-stat-bugs').textContent = activeBugs;
+
+        const alertBadge = document.getElementById('admin-alert-badge');
+        const totalAlerts = pendingResets + activeBugs;
+        if (totalAlerts > 0) {
+          alertBadge.textContent = totalAlerts;
+          alertBadge.classList.remove('hidden');
+        } else {
+          alertBadge.classList.add('hidden');
+        }
+
+        const tbody = document.getElementById('admin-users-tbody');
+        tbody.innerHTML = users.map(u => `
+          <tr class="border-b border-slate-100">
+            <td class="py-2.5 pr-3 font-medium text-slate-800">
+              ${escapeHtml(u.fullName)}
+              ${u.resetRequested ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Minta Reset</span>' : ''}
+            </td>
+            <td class="py-2.5 px-3 font-mono text-xs text-slate-600">${escapeHtml(u.username)}</td>
+            <td class="py-2.5 px-3">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${u.role === 'admin' ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700'}">${u.role === 'admin' ? 'Admin' : 'Guru'}</span>
+            </td>
+            <td class="py-2.5 px-3">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${u.active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-500'}">${u.active ? 'Aktif' : 'Nonaktif'}</span>
+            </td>
+            <td class="py-2.5 pl-3 text-right space-x-1.5">
+              <button type="button" data-admin-action="reset-pass" data-username="${escapeHtml(u.username)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-purple-50 hover:bg-purple-100 text-purple-700">Reset Password</button>
+              ${u.role !== 'admin' ? `<button type="button" data-admin-action="toggle-active" data-username="${escapeHtml(u.username)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold ${u.active ? 'bg-rose-50 hover:bg-rose-100 text-rose-700' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700'}">${u.active ? 'Nonaktifkan' : 'Aktifkan'}</button>` : ''}
+            </td>
+          </tr>
+        `).join('');
+
+        const bugsList = document.getElementById('admin-bugs-list');
+        if (bugs.length === 0) {
+          bugsList.innerHTML = '<p class="text-xs text-slate-500 italic py-4 text-center">Belum ada laporan kendala atau error.</p>';
+        } else {
+          bugsList.innerHTML = bugs.map(b => `
+            <div class="p-3 rounded-xl border ${b.resolved ? 'bg-slate-50 border-slate-200 opacity-60' : 'bg-rose-50/50 border-rose-200'} space-y-1">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-bold text-slate-700">${escapeHtml(b.user)} &bull; ${escapeHtml(b.type)}</span>
+                <span class="text-slate-500">${escapeHtml(b.time)}</span>
+              </div>
+              <p class="text-xs text-slate-800">${escapeHtml(b.message)}</p>
+              ${!b.resolved ? `<button type="button" data-admin-action="resolve-bug" data-bugid="${escapeHtml(b.id)}" class="text-[11px] font-semibold text-emerald-700 hover:underline">Tandai Selesai</button>` : '<span class="text-[11px] font-semibold text-emerald-700">Sudah Ditangani</span>'}
+            </div>
+          `).join('');
+        }
+
+        try {
+          const fbRaw = localStorage.getItem(FB_CFG_KEY) || '';
+          document.getElementById('input-firebase-cfg').value = fbRaw;
+        } catch (e) {}
+      }
+
+      function updateGasBadge() {
+        const badge = document.getElementById('badge-status-gas');
+        if (gasUrl && gasUrl.startsWith('https://script.google.com/')) {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span>Terhubung GAS';
+        } else {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span>Belum Terhubung GAS';
+        }
+      }
+
+      function updateStats() {
+        const totalQ = state.questions.length;
+        const totalPts = state.questions.reduce((acc, q) => acc + (Number(q.points) || 0), 0);
+        document.getElementById('stat-total-questions').textContent = totalQ;
+        document.getElementById('stat-total-points').textContent = totalPts;
+
+        const counts = { all: totalQ, pg: 0, isian: 0, jodoh: 0, esai: 0 };
+        state.questions.forEach(q => {
+          if (counts[q.type] !== undefined) counts[q.type]++;
+        });
+        Object.keys(counts).forEach(k => {
+          const el = document.querySelector(`[data-count="${k}"]`);
+          if (el) el.textContent = counts[k];
+        });
+      }
+
+      function syncSettingsInputs() {
+        document.getElementById('input-form-title').value = state.title || '';
+        document.getElementById('input-form-desc').value = state.description || '';
+        document.getElementById('select-default-opsi').value = String(state.defaultOptionCount || 4);
+        document.getElementById('input-mapel').value = state.subject || '';
+        document.getElementById('chk-ask-name').checked = Boolean(state.askName);
+        document.getElementById('chk-ask-class').checked = Boolean(state.askClass);
+        document.getElementById('input-class-list').value = state.classListText || '';
+        document.getElementById('chk-use-token').checked = Boolean(state.useToken);
+        document.getElementById('input-token-code').value = state.tokenCode || '';
+        document.getElementById('chk-is-quiz').checked = Boolean(state.isQuiz);
+        document.getElementById('chk-shuffle-questions').checked = Boolean(state.shuffleQuestions);
+        document.getElementById('chk-shuffle-options').checked = Boolean(state.shuffleOptions);
+        document.getElementById('chk-require-all').checked = Boolean(state.requireAll);
+        document.getElementById('chk-collect-email').checked = Boolean(state.collectEmail);
+        document.getElementById('input-gas-url').value = gasUrl || '';
+        document.getElementById('gas-bridge-code').textContent = BRIDGE_CODE;
+      }
+
+      function updateFilterButtons() {
+        document.querySelectorAll('.btn-filter-q').forEach(btn => {
+          const isAct = btn.dataset.filter === activeFilter;
+          btn.className = isAct
+            ? 'btn-filter-q px-3 py-1 rounded-full text-xs font-semibold bg-purple-700 text-white transition'
+            : 'btn-filter-q px-3 py-1 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition';
+        });
+      }
+
+      function renderQuestions() {
+        updateFilterButtons();
+        const container = document.getElementById('questions-container');
+        const visibleItems = state.questions
+          .map((q, idx) => ({ q, idx }))
+          .filter(item => activeFilter === 'all' || item.q.type === activeFilter);
+
+        if (visibleItems.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white rounded-2xl border-2 border-dashed border-slate-300 p-10 text-center space-y-2">
+              <p class="text-sm font-semibold text-slate-700">${state.questions.length === 0 ? 'Belum ada soal yang ditambahkan' : 'Belum ada soal pada kategori ini'}</p>
+              <p class="text-xs text-slate-500">Klik tombol <strong>Pilihan Ganda</strong>, <strong>Isian Singkat</strong>, <strong>Menjodohkan</strong>, <strong>Esai / Uraian</strong>, atau gunakan <strong>Impor Teks Massal</strong> di atas.</p>
+            </div>
+          `;
+          updateStats();
+          return;
+        }
+
+        const typeBadges = {
+          pg: { label: 'Pilihan Ganda', cls: 'bg-purple-100 text-purple-700' },
+          isian: { label: 'Isian Singkat', cls: 'bg-blue-100 text-blue-700' },
+          jodoh: { label: 'Menjodohkan', cls: 'bg-amber-100 text-amber-800' },
+          esai: { label: 'Esai / Uraian', cls: 'bg-teal-100 text-teal-700' }
+        };
+
+        container.innerHTML = visibleItems.map(({ q, idx }) => {
+          const badge = typeBadges[q.type] || typeBadges.pg;
+          let bodyHtml = '';
+
+          if (q.type === 'pg') {
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+            const optsHtml = (q.options || []).map((opt, oIdx) => `
+              <div class="flex items-center gap-2">
+                <input type="radio" name="correct_${q.id}" value="${oIdx}" ${Number(q.correctIndex) === oIdx ? 'checked' : ''} data-action="set-correct" data-qid="${q.id}" data-oidx="${oIdx}" class="w-4 h-4 accent-emerald-600 cursor-pointer shrink-0" title="Tandai sebagai kunci jawaban" />
+                <span class="w-6 text-xs font-bold ${Number(q.correctIndex) === oIdx ? 'text-emerald-700' : 'text-slate-500'}">${letters[oIdx] || oIdx + 1}.</span>
+                <input type="text" value="${escapeHtml(opt)}" data-action="edit-option" data-qid="${q.id}" data-oidx="${oIdx}" class="flex-1 rounded-lg border ${Number(q.correctIndex) === oIdx ? 'border-emerald-300 bg-emerald-50/50' : 'border-slate-200 bg-white'} px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Teks opsi ${letters[oIdx]}..." />
+                ${q.options.length > 3 ? `<button type="button" data-action="remove-option" data-qid="${q.id}" data-oidx="${oIdx}" class="p-1 text-slate-400 hover:text-rose-600" title="Hapus opsi"><i data-lucide="minus-circle" class="w-4 h-4"></i></button>` : ''}
+              </div>
+            `).join('');
+
+            bodyHtml = `
+              <div class="space-y-2 pt-2">
+                <div class="flex items-center justify-between text-xs text-slate-500">
+                  <span>Pilih lingkaran di kiri untuk menentukan <strong>Kunci Jawaban</strong> (${q.options.length} opsi):</span>
+                  ${q.options.length < 5 ? `<button type="button" data-action="add-option" data-qid="${q.id}" class="text-purple-700 font-semibold hover:underline">+ Tambah Opsi</button>` : ''}
+                </div>
+                <div class="space-y-2">${optsHtml}</div>
+              </div>
+            `;
+          } else if (q.type === 'isian') {
+            bodyHtml = `
+              <div class="pt-2">
+                <label class="block text-xs font-medium text-slate-600 mb-1">Kunci Jawaban Singkat:</label>
+                <input type="text" value="${escapeHtml(q.answer)}" data-action="edit-answer" data-qid="${q.id}" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Masukkan kunci jawaban..." />
+              </div>
+            `;
+          } else if (q.type === 'jodoh') {
+            const pairsHtml = (q.pairs || []).map((pair, pIdx) => `
+              <div class="grid grid-cols-1 sm:grid-cols-11 gap-2 items-center">
+                <input type="text" value="${escapeHtml(pair.left)}" data-action="edit-pair-left" data-qid="${q.id}" data-pidx="${pIdx}" class="sm:col-span-5 rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="Pernyataan ${pIdx + 1}..." />
+                <div class="hidden sm:flex sm:col-span-1 justify-center text-slate-400">
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </div>
+                <input type="text" value="${escapeHtml(pair.right)}" data-action="edit-pair-right" data-qid="${q.id}" data-pidx="${pIdx}" class="sm:col-span-4 rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="Pasangan jawaban..." />
+                <div class="sm:col-span-1 flex justify-end">
+                  ${q.pairs.length > 2 ? `<button type="button" data-action="remove-pair" data-qid="${q.id}" data-pidx="${pIdx}" class="p-1 text-slate-400 hover:text-rose-600" title="Hapus baris"><i data-lucide="trash" class="w-4 h-4"></i></button>` : ''}
+                </div>
+              </div>
+            `).join('');
+
+            bodyHtml = `
+              <div class="space-y-2 pt-2">
+                <div class="flex items-center justify-between text-xs text-slate-500">
+                  <span>Pasangkan Pernyataan (Kiri) dengan Jawaban Benar (Kanan):</span>
+                  <button type="button" data-action="add-pair" data-qid="${q.id}" class="text-amber-700 font-semibold hover:underline">+ Tambah Pasangan</button>
+                </div>
+                <div class="space-y-2">${pairsHtml}</div>
+              </div>
+            `;
+          } else if (q.type === 'esai') {
+            bodyHtml = `
+              <div class="pt-2">
+                <label class="block text-xs font-medium text-slate-600 mb-1">Pedoman / Kunci Jawaban Guru (opsional):</label>
+                <textarea rows="2" data-action="edit-answer" data-qid="${q.id}" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="Catatan pedoman penskoran untuk soal esai...">${escapeHtml(q.answer)}</textarea>
+              </div>
+            `;
+          }
+
+          return `
+            <article class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3" data-qid="${q.id}">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center">${idx + 1}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${badge.cls}">${badge.label}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1">
+                    <span class="text-xs text-slate-500">Poin:</span>
+                    <input type="number" min="0" max="100" value="${Number(q.points) || 0}" data-action="edit-points" data-qid="${q.id}" class="w-12 text-xs font-bold text-slate-800 bg-transparent focus:outline-none text-center" />
+                  </div>
+                  <button type="button" data-action="move-up" data-qid="${q.id}" ${idx === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 disabled:opacity-30" title="Geser ke atas">
+                    <i data-lucide="chevron-up" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" data-action="move-down" data-qid="${q.id}" ${idx === state.questions.length - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 disabled:opacity-30" title="Geser ke bawah">
+                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" data-action="delete-q" data-qid="${q.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Hapus soal">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <textarea rows="2" data-action="edit-text" data-qid="${q.id}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Tulis pertanyaan di sini...">${escapeHtml(q.text)}</textarea>
+              </div>
+
+              ${bodyHtml}
+            </article>
+          `;
+        }).join('');
+
+        if (window.lucide) window.lucide.createIcons();
+        updateStats();
+      }
+
+      function renderPreview() {
+        const container = document.getElementById('preview-container');
+        const classItems = (state.classListText || '').split(',').map(s => s.trim()).filter(Boolean);
+
+        let html = `
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 gform-accent p-6 space-y-2">
+            <h2 class="text-2xl font-bold text-slate-900">${escapeHtml(state.title || 'Ujian Sekolah')}</h2>
+            ${state.subject ? `<p class="text-sm font-semibold text-purple-700">Mata Pelajaran: ${escapeHtml(state.subject)}</p>` : ''}
+            ${state.description ? `<p class="text-sm text-slate-600">${escapeHtml(state.description)}</p>` : ''}
+          </div>
+        `;
+
+        if (state.askName || state.askClass || state.useToken) {
+          html += `
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+              <div class="border-b border-slate-100 pb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-purple-700">Halaman 1 dari 2</span>
+                <h3 class="text-base font-bold text-slate-900">Identitas Peserta Ujian</h3>
+              </div>
+              ${state.askName ? `
+                <div>
+                  <label class="block text-sm font-medium text-slate-800 mb-1">Nama Lengkap <span class="text-rose-600">*</span></label>
+                  <input type="text" disabled class="w-full sm:w-2/3 border-b border-slate-300 py-1 text-sm text-slate-400 bg-transparent" placeholder="Jawaban Anda" />
+                </div>
+              ` : ''}
+              ${state.askClass ? `
+                <div>
+                  <label class="block text-sm font-medium text-slate-800 mb-1">Kelas / Rombel <span class="text-rose-600">*</span></label>
+                  ${classItems.length > 0
+                    ? `<select disabled class="w-full sm:w-1/2 rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-600 bg-slate-50">${classItems.map(c => `<option>${escapeHtml(c)}</option>`).join('')}</select>`
+                    : `<input type="text" disabled class="w-full sm:w-1/2 border-b border-slate-300 py-1 text-sm text-slate-400 bg-transparent" placeholder="Jawaban Anda" />`
+                  }
+                </div>
+              ` : ''}
+              ${state.useToken ? `
+                <div>
+                  <label class="block text-sm font-medium text-slate-800 mb-1">Token Ujian <span class="text-rose-600">*</span></label>
+                  <input type="text" disabled class="w-full sm:w-1/2 border-b border-slate-300 py-1 text-sm text-slate-400 bg-transparent" placeholder="Masukkan token (${escapeHtml(state.tokenCode)})" />
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }
+
+        html += `<div class="pt-2"><span class="text-xs font-bold uppercase tracking-wider text-purple-700">Halaman 2 dari 2 — Bagian Soal</span></div>`;
+
+        state.questions.forEach((q, idx) => {
+          let inner = '';
+          if (q.type === 'pg') {
+            inner = (q.options || []).map((opt, oIdx) => `
+              <label class="flex items-center gap-2.5 text-sm text-slate-700">
+                <input type="radio" disabled class="w-4 h-4 accent-purple-700" ${state.isQuiz && oIdx === Number(q.correctIndex) ? 'checked' : ''} />
+                <span>${escapeHtml(opt)}</span>
+                ${state.isQuiz && oIdx === Number(q.correctIndex) ? '<span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">Kunci</span>' : ''}
+              </label>
+            `).join('');
+          } else if (q.type === 'isian') {
+            inner = `<input type="text" disabled class="w-full sm:w-2/3 border-b border-slate-300 py-1 text-sm text-slate-400 bg-transparent" placeholder="Teks jawaban singkat" />`;
+          } else if (q.type === 'jodoh') {
+            const cols = (q.pairs || []).map(p => p.right);
+            const rows = (q.pairs || []).map(p => p.left);
+            inner = `
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-200 text-slate-600">
+                      <th class="py-2 pr-3">Pernyataan</th>
+                      ${cols.map(c => `<th class="py-2 px-2 text-center">${escapeHtml(c)}</th>`).join('')}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rows.map((r, rIdx) => `
+                      <tr class="border-b border-slate-100">
+                        <td class="py-2 pr-3 font-medium text-slate-700">${escapeHtml(r)}</td>
+                        ${cols.map((_, cIdx) => `<td class="py-2 px-2 text-center"><input type="radio" disabled ${rIdx === cIdx ? 'checked' : ''} /></td>`).join('')}
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `;
+          } else if (q.type === 'esai') {
+            inner = `<textarea disabled rows="2" class="w-full border-b border-slate-300 py-1 text-sm text-slate-400 bg-transparent" placeholder="Teks jawaban panjang"></textarea>`;
+          }
+
+          html += `
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <p class="text-sm font-semibold text-slate-900">${idx + 1}. ${escapeHtml(q.text)} ${state.requireAll ? '<span class="text-rose-600">*</span>' : ''}</p>
+                ${state.isQuiz ? `<span class="text-xs font-medium text-slate-500 shrink-0">${Number(q.points) || 0} poin</span>` : ''}
+              </div>
+              <div class="space-y-2">${inner}</div>
+            </div>
+          `;
+        });
+
+        container.innerHTML = html;
+      }
+
+      function addQuestion(type) {
+        const id = 'q_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        const optCount = Number(state.defaultOptionCount) || 4;
+        const labels = { pg: 'Pilihan Ganda', isian: 'Isian Singkat', jodoh: 'Menjodohkan', esai: 'Esai / Uraian' };
+        if (type === 'pg') {
+          const opts = Array.from({ length: optCount }, (_, i) => `Pilihan ${String.fromCharCode(65 + i)}`);
+          state.questions.push({ id, type: 'pg', text: '', options: opts, correctIndex: 0, points: 5 });
+        } else if (type === 'isian') {
+          state.questions.push({ id, type: 'isian', text: '', answer: '', points: 5 });
+        } else if (type === 'jodoh') {
+          state.questions.push({
+            id,
+            type: 'jodoh',
+            text: 'Jodohkan pernyataan berikut dengan pasangan yang tepat:',
+            pairs: [
+              { left: 'Pernyataan 1', right: 'Pasangan 1' },
+              { left: 'Pernyataan 2', right: 'Pasangan 2' },
+              { left: 'Pernyataan 3', right: 'Pasangan 3' }
+            ],
+            points: 10
+          });
+        } else if (type === 'esai') {
+          state.questions.push({ id, type: 'esai', text: '', answer: '', points: 15 });
+        }
+        if (activeFilter !== 'all' && activeFilter !== type) activeFilter = type;
+        saveState();
+        renderQuestions();
+        showToast(`Soal ${labels[type] || ''} (#${state.questions.length}) ditambahkan!`, 'success');
+        const newCard = document.querySelector(`article[data-qid="${id}"]`);
+        if (newCard) {
+          newCard.classList.add('ring-2', 'ring-purple-500', 'ring-offset-2');
+          newCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          const txt = newCard.querySelector('textarea[data-action="edit-text"]');
+          if (txt) txt.focus();
+          setTimeout(() => newCard.classList.remove('ring-2', 'ring-purple-500', 'ring-offset-2'), 1500);
+        }
+      }
+
+      function buildPayload() {
+        const classList = (state.classListText || '').split(',').map(s => s.trim()).filter(Boolean);
+        return {
+          title: state.title || 'Ujian Sekolah',
+          description: state.description || '',
+          subject: state.subject || '',
+          askName: Boolean(state.askName),
+          askClass: Boolean(state.askClass),
+          classList: classList,
+          useToken: Boolean(state.useToken),
+          tokenCode: (state.tokenCode || '').trim(),
+          isQuiz: Boolean(state.isQuiz),
+          shuffleQuestions: Boolean(state.shuffleQuestions),
+          shuffleOptions: Boolean(state.shuffleOptions),
+          requireAll: Boolean(state.requireAll),
+          collectEmail: Boolean(state.collectEmail),
+          questions: state.questions
+        };
+      }
+
+      function generateStandaloneScript(payload) {
+        return `function buatGoogleFormOtomatis() {\n  var cfg = ${JSON.stringify(payload, null, 2)};\n  var result = createGoogleFormFromPayload(cfg);\n  Logger.log('Link Edit: ' + result.editUrl);\n  Logger.log('Link Siswa: ' + result.publishedUrl);\n}\n\n${BRIDGE_CODE}`;
+      }
+
+      function openModal(id) {
+        const m = document.getElementById(id);
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+
+      function closeModal(id) {
+        const m = document.getElementById(id);
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+
+      async function handleGenerateForm() {
+        if (state.questions.length === 0) {
+          showToast('Tambahkan minimal 1 soal terlebih dahulu.', 'error');
+          return;
+        }
+        const payload = buildPayload();
+
+        if (!gasUrl || !gasUrl.startsWith('https://script.google.com/')) {
+          showFallbackScriptModal(payload, 'Anda belum menempelkan URL Web App Google Apps Script. Anda bisa menghubungkannya di menu "Koneksi Apps Script", atau langsung salin skrip siap pakai di bawah ini.');
+          return;
+        }
+
+        const btn = document.getElementById('btn-generate-form');
+        const originalHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="animate-pulse">Membuat Google Form...</span>';
+
+        try {
+          const resp = await fetch(gasUrl, { method: 'POST', body: JSON.stringify(payload) });
+          const data = await resp.json();
+          if (data && data.status === 'success') {
+            document.getElementById('result-modal-title').textContent = 'Google Form Berhasil Dibuat!';
+            document.getElementById('result-icon-box').className = 'w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center';
+            document.getElementById('result-modal-body').innerHTML = `
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-1">
+                <p class="font-bold text-emerald-900">${escapeHtml(data.title)}</p>
+                <p class="text-xs text-emerald-700">${data.questionCount} soal berhasil dimasukkan &bull; Total bobot: ${data.totalPoints} poin</p>
+              </div>
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Link Edit Form (Khusus Guru):</label>
+                  <div class="flex gap-2">
+                    <input type="text" readonly value="${escapeHtml(data.editUrl)}" class="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-slate-50" />
+                    <a href="${escapeHtml(data.editUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-700 hover:bg-purple-800 text-white">Buka Edit</a>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Link Bagikan ke Siswa:</label>
+                  <div class="flex gap-2">
+                    <input type="text" readonly value="${escapeHtml(data.publishedUrl)}" class="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-slate-50" />
+                    <button type="button" id="btn-copy-pub-url" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white">Salin Link</button>
+                  </div>
+                </div>
+              </div>
+            `;
+            document.getElementById('btn-copy-pub-url').addEventListener('click', () => {
+              copyToClipboard(data.publishedUrl, 'Link siswa berhasil disalin!');
+            });
+            openModal('modal-result');
+          } else {
+            throw new Error((data && data.message) || 'Respon tidak valid dari Apps Script.');
+          }
+        } catch (err) {
+          logErrorToAdmin('Error Buat GForm', err.message);
+          const isFileProto = window.location.protocol === 'file:';
+          const hint = isFileProto
+            ? 'Browser memblokir koneksi otomatis karena file dibuka langsung dari folder komputer (file://), atau pengaturan Deploy di Apps Script belum dipilih "Siapa saja (Anyone)". Solusi: unggah file HTML ke GitHub Pages/Netlify seperti aplikasi presensi, atau salin skrip siap pakai di bawah ini:'
+            : 'Gagal terhubung ke Apps Script (' + err.message + '). Pastikan saat Deploy di Apps Script bagian "Yang memiliki akses" sudah dipilih "Siapa saja (Anyone)" dan URL berakhiran /exec. Sebagai alternatif, salin skrip di bawah ini:';
+          showFallbackScriptModal(payload, hint);
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = originalHtml;
+          if (window.lucide) window.lucide.createIcons();
+        }
+      }
+
+      function showFallbackScriptModal(payload, infoMessage) {
+        const scriptText = generateStandaloneScript(payload);
+        document.getElementById('result-modal-title').textContent = 'Skrip Google Form Siap Pakai';
+        document.getElementById('result-icon-box').className = 'w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center';
+        document.getElementById('result-modal-body').innerHTML = `
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">${escapeHtml(infoMessage)}</div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">Salin &amp; jalankan fungsi <code class="bg-slate-100 px-1 rounded">buatGoogleFormOtomatis</code> di script.google.com:</span>
+            <button type="button" id="btn-copy-standalone" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-700 hover:bg-purple-800 text-white">Salin Semua Skrip</button>
+          </div>
+          <pre class="bg-slate-900 text-slate-100 rounded-xl p-3.5 text-[11px] overflow-x-auto max-h-64 font-mono">${escapeHtml(scriptText)}</pre>
+        `;
+        document.getElementById('btn-copy-standalone').addEventListener('click', () => {
+          copyToClipboard(scriptText, 'Seluruh skrip berhasil disalin!');
+        });
+        openModal('modal-result');
+      }
+
+      function parseBulkText(raw) {
+        const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const imported = [];
+        let current = null;
+        const letters = ['A', 'B', 'C', 'D', 'E'];
+
+        for (const line of lines) {
+          const qMatch = line.match(/^(\d+)[\.\)]\s+(.+)$/);
+          const optMatch = line.match(/^([A-Ea-e])[\.\)]\s+(.+)$/);
+          const keyMatch = line.match(/^(?:kunci|jawaban)\s*[:=]\s*([A-Ea-e])/i);
+
+          if (qMatch) {
+            if (current && current.options.length >= 2) imported.push(current);
+            current = {
+              id: 'q_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+              type: 'pg',
+              text: qMatch[2].trim(),
+              options: [],
+              correctIndex: 0,
+              points: 5
+            };
+          } else if (optMatch && current) {
+            let optText = optMatch[2].trim();
+            const isStarred = /\*$/.test(optText);
+            if (isStarred) {
+              optText = optText.replace(/\*+$/, '').trim();
+              current.correctIndex = current.options.length;
+            }
+            if (current.options.length < 5) current.options.push(optText);
+          } else if (keyMatch && current) {
+            const idx = letters.indexOf(keyMatch[1].toUpperCase());
+            if (idx >= 0 && idx < current.options.length) current.correctIndex = idx;
+          } else if (current && current.options.length === 0) {
+            current.text += ' ' + line;
+          }
+        }
+        if (current && current.options.length >= 2) imported.push(current);
+        return imported;
+      }
+
+      function applyBulkKeys(raw) {
+        const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const letters = ['A', 'B', 'C', 'D', 'E'];
+        let updatedCount = 0;
+
+        for (const line of lines) {
+          const match = line.match(/^(\d+)[\.\):,\-\s]+(.+)$/);
+          if (!match) continue;
+          const qIdx = Number(match[1]) - 1;
+          const val = match[2].trim();
+          if (qIdx < 0 || qIdx >= state.questions.length) continue;
+
+          const q = state.questions[qIdx];
+          if (q.type === 'pg') {
+            const letter = val.charAt(0).toUpperCase();
+            const optIdx = letters.indexOf(letter);
+            if (optIdx >= 0 && optIdx < (q.options || []).length) {
+              q.correctIndex = optIdx;
+              updatedCount++;
+            }
+          } else if (q.type === 'isian' || q.type === 'esai') {
+            q.answer = val;
+            updatedCount++;
+          } else if (q.type === 'jodoh') {
+            const parts = val.split(';').map(p => p.trim()).filter(Boolean);
+            if (parts.length > 0 && Array.isArray(q.pairs)) {
+              parts.forEach((part, pIdx) => {
+                if (part.includes('=')) {
+                  const eqSplit = part.split('=');
+                  const leftVal = eqSplit[0].trim();
+                  const rightVal = eqSplit.slice(1).join('=').trim();
+                  const foundPair = q.pairs.find(pr => pr.left.toLowerCase() === leftVal.toLowerCase());
+                  if (foundPair) foundPair.right = rightVal;
+                  else if (q.pairs[pIdx]) {
+                    q.pairs[pIdx].left = leftVal;
+                    q.pairs[pIdx].right = rightVal;
+                  }
+                } else if (q.pairs[pIdx]) {
+                  q.pairs[pIdx].right = part;
+                }
+              });
+              updatedCount++;
+            }
+          }
+        }
+        return updatedCount;
+      }
+
+      // Auth Events
+      document.getElementById('auth-tab-login').addEventListener('click', () => {
+        document.getElementById('auth-tab-login').className = 'py-2 rounded-lg bg-white text-purple-700 shadow-sm transition';
+        document.getElementById('auth-tab-register').className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        document.getElementById('form-login').classList.remove('hidden');
+        document.getElementById('form-register').classList.add('hidden');
+      });
+
+      document.getElementById('auth-tab-register').addEventListener('click', () => {
+        document.getElementById('auth-tab-register').className = 'py-2 rounded-lg bg-white text-purple-700 shadow-sm transition';
+        document.getElementById('auth-tab-login').className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        document.getElementById('form-register').classList.remove('hidden');
+        document.getElementById('form-login').classList.add('hidden');
+      });
+
+      document.getElementById('form-login').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const uname = document.getElementById('login-username').value.trim().toLowerCase();
+        const pass = document.getElementById('login-password').value;
+        const users = loadUsers();
+        const found = users.find(u => u.username.toLowerCase() === uname && u.password === pass);
+        if (!found) {
+          showToast('Username atau password salah.', 'error');
+          return;
+        }
+        if (!found.active) {
+          showToast('Akun Anda sedang dinonaktifkan oleh Admin.', 'error');
+          return;
+        }
+        enterWorkspace(found);
+        showToast(`Selamat datang, ${found.fullName}!`, 'success');
+      });
+
+      document.getElementById('form-register').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fullName = document.getElementById('reg-fullname').value.trim();
+        const username = document.getElementById('reg-username').value.trim().toLowerCase().replace(/\s+/g, '_');
+        const password = document.getElementById('reg-password').value;
+        const users = loadUsers();
+        if (users.some(u => u.username.toLowerCase() === username)) {
+          showToast('Username sudah terdaftar. Gunakan username lain.', 'error');
+          return;
+        }
+        const newUser = { username, fullName, password, role: 'user', active: true, resetRequested: false };
+        users.push(newUser);
+        saveUsers(users);
+        enterWorkspace(newUser);
+        showToast('Akun baru berhasil dibuat!', 'success');
+      });
+
+      document.getElementById('btn-logout').addEventListener('click', logoutWorkspace);
+
+      document.getElementById('btn-open-forgot-modal').addEventListener('click', () => openModal('modal-forgot'));
+      document.getElementById('btn-submit-forgot').addEventListener('click', () => {
+        const uname = document.getElementById('input-forgot-username').value.trim().toLowerCase();
+        const users = loadUsers();
+        const target = users.find(u => u.username.toLowerCase() === uname);
+        if (!target) {
+          showToast('Username tidak ditemukan.', 'error');
+          return;
+        }
+        target.resetRequested = true;
+        saveUsers(users);
+        closeModal('modal-forgot');
+        document.getElementById('input-forgot-username').value = '';
+        showToast('Permintaan reset password terkirim ke Admin Pengelola.', 'success');
+      });
+
+      document.getElementById('btn-open-bug-modal').addEventListener('click', () => openModal('modal-bug'));
+      document.getElementById('btn-submit-bug').addEventListener('click', () => {
+        const msg = document.getElementById('textarea-bug-report').value.trim();
+        if (!msg) {
+          showToast('Tuliskan kendala Anda terlebih dahulu.', 'error');
+          return;
+        }
+        logErrorToAdmin('Laporan Pengguna', msg);
+        document.getElementById('textarea-bug-report').value = '';
+        closeModal('modal-bug');
+        showToast('Laporan kendala berhasil dikirim ke Admin.', 'success');
+      });
+
+      // Admin Panel Actions
+      document.getElementById('panel-admin').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-admin-action]');
+        if (!btn) return;
+        const act = btn.dataset.adminAction;
+        if (act === 'reset-pass') {
+          resetTargetUsername = btn.dataset.username;
+          document.getElementById('reset-target-label').textContent = resetTargetUsername;
+          document.getElementById('input-admin-new-pass').value = '';
+          openModal('modal-admin-reset');
+        } else if (act === 'toggle-active') {
+          const users = loadUsers();
+          const u = users.find(item => item.username === btn.dataset.username);
+          if (u) {
+            u.active = !u.active;
+            saveUsers(users);
+            renderAdminPanel();
+            showToast(`Akun ${u.username} ${u.active ? 'diaktifkan' : 'dinonaktifkan'}.`, 'info');
+          }
+        } else if (act === 'resolve-bug') {
+          const bugs = loadBugs();
+          const b = bugs.find(item => item.id === btn.dataset.bugid);
+          if (b) {
+            b.resolved = true;
+            saveBugs(bugs);
+            renderAdminPanel();
+            showToast('Laporan ditandai selesai.', 'success');
+          }
+        }
+      });
+
+      document.getElementById('btn-confirm-admin-reset').addEventListener('click', () => {
+        const newPass = document.getElementById('input-admin-new-pass').value.trim();
+        if (newPass.length < 4) {
+          showToast('Password minimal 4 karakter.', 'error');
+          return;
+        }
+        const users = loadUsers();
+        const u = users.find(item => item.username === resetTargetUsername);
+        if (u) {
+          u.password = newPass;
+          u.resetRequested = false;
+          saveUsers(users);
+          renderAdminPanel();
+          closeModal('modal-admin-reset');
+          showToast(`Password untuk ${u.username} berhasil diubah!`, 'success');
+        }
+      });
+
+      document.getElementById('btn-save-maintenance').addEventListener('click', () => {
+        const msg = document.getElementById('input-maintenance-msg').value.trim();
+        try { localStorage.setItem(MAINTENANCE_KEY, msg); } catch (e) {}
+        refreshMaintenanceBanner();
+        showToast('Pengumuman maintenance diperbarui.', 'success');
+      });
+
+      document.getElementById('btn-copy-fb-rules').addEventListener('click', () => {
+        copyToClipboard(FIREBASE_RULES_TEMPLATE, 'Security Rules Firebase disalin!');
+      });
+
+      document.getElementById('btn-save-fb-cfg').addEventListener('click', () => {
+        const val = document.getElementById('input-firebase-cfg').value.trim();
+        try { localStorage.setItem(FB_CFG_KEY, val); } catch (e) {}
+        showToast('Konfigurasi Firebase disimpan.', 'success');
+      });
+
+      // Tabs
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Add & Filter Question buttons
+      document.querySelectorAll('.btn-add-q').forEach(btn => {
+        btn.addEventListener('click', () => addQuestion(btn.dataset.addType));
+      });
+
+      document.querySelectorAll('.btn-filter-q').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.filter;
+          renderQuestions();
+        });
+      });
+
+      // Delegated events inside questions container
+      const qContainer = document.getElementById('questions-container');
+      qContainer.addEventListener('input', (e) => {
+        const el = e.target;
+        const action = el.dataset.action;
+        const qid = el.dataset.qid;
+        if (!action || !qid) return;
+        const q = state.questions.find(item => item.id === qid);
+        if (!q) return;
+
+        if (action === 'edit-text') q.text = el.value;
+        else if (action === 'edit-points') q.points = Math.max(0, Number(el.value) || 0);
+        else if (action === 'edit-option') q.options[Number(el.dataset.oidx)] = el.value;
+        else if (action === 'edit-answer') q.answer = el.value;
+        else if (action === 'edit-pair-left') q.pairs[Number(el.dataset.pidx)].left = el.value;
+        else if (action === 'edit-pair-right') q.pairs[Number(el.dataset.pidx)].right = el.value;
+        saveState();
+      });
+
+      qContainer.addEventListener('change', (e) => {
+        const el = e.target;
+        if (el.dataset.action === 'set-correct') {
+          const q = state.questions.find(item => item.id === el.dataset.qid);
+          if (q) {
+            q.correctIndex = Number(el.dataset.oidx);
+            saveState();
+            renderQuestions();
+          }
+        }
+      });
+
+      qContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const qid = btn.dataset.qid;
+        const idx = state.questions.findIndex(item => item.id === qid);
+        if (idx === -1) return;
+        const q = state.questions[idx];
+
+        if (action === 'delete-q') state.questions.splice(idx, 1);
+        else if (action === 'move-up' && idx > 0) [state.questions[idx - 1], state.questions[idx]] = [state.questions[idx], state.questions[idx - 1]];
+        else if (action === 'move-down' && idx < state.questions.length - 1) [state.questions[idx + 1], state.questions[idx]] = [state.questions[idx], state.questions[idx + 1]];
+        else if (action === 'add-option' && q.options.length < 5) q.options.push('Pilihan ' + String.fromCharCode(65 + q.options.length));
+        else if (action === 'remove-option' && q.options.length > 3) {
+          const oIdx = Number(btn.dataset.oidx);
+          q.options.splice(oIdx, 1);
+          if (q.correctIndex >= q.options.length) q.correctIndex = 0;
+        } else if (action === 'add-pair') q.pairs.push({ left: 'Pernyataan ' + (q.pairs.length + 1), right: 'Pasangan ' + (q.pairs.length + 1) });
+        else if (action === 'remove-pair' && q.pairs.length > 2) q.pairs.splice(Number(btn.dataset.pidx), 1);
+        saveState();
+        renderQuestions();
+      });
+
+      // Header & Settings inputs
+      document.getElementById('input-form-title').addEventListener('input', (e) => { state.title = e.target.value; saveState(); });
+      document.getElementById('input-form-desc').addEventListener('input', (e) => { state.description = e.target.value; saveState(); });
+      document.getElementById('select-default-opsi').addEventListener('change', (e) => { state.defaultOptionCount = Number(e.target.value); saveState(); });
+      document.getElementById('input-mapel').addEventListener('input', (e) => { state.subject = e.target.value; saveState(); });
+      document.getElementById('chk-ask-name').addEventListener('change', (e) => { state.askName = e.target.checked; saveState(); });
+      document.getElementById('chk-ask-class').addEventListener('change', (e) => { state.askClass = e.target.checked; saveState(); });
+      document.getElementById('input-class-list').addEventListener('input', (e) => { state.classListText = e.target.value; saveState(); });
+      document.getElementById('chk-use-token').addEventListener('change', (e) => { state.useToken = e.target.checked; saveState(); });
+      document.getElementById('input-token-code').addEventListener('input', (e) => { state.tokenCode = e.target.value.toUpperCase(); saveState(); });
+      document.getElementById('chk-is-quiz').addEventListener('change', (e) => { state.isQuiz = e.target.checked; saveState(); });
+      document.getElementById('chk-shuffle-questions').addEventListener('change', (e) => { state.shuffleQuestions = e.target.checked; saveState(); });
+      document.getElementById('chk-shuffle-options').addEventListener('change', (e) => { state.shuffleOptions = e.target.checked; saveState(); });
+      document.getElementById('chk-require-all').addEventListener('change', (e) => { state.requireAll = e.target.checked; saveState(); });
+      document.getElementById('chk-collect-email').addEventListener('change', (e) => { state.collectEmail = e.target.checked; saveState(); });
+
+      document.getElementById('btn-random-token').addEventListener('click', () => {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let tok = '';
+        for (let i = 0; i < 6; i++) tok += chars[Math.floor(Math.random() * chars.length)];
+        state.tokenCode = tok;
+        document.getElementById('input-token-code').value = tok;
+        saveState();
+      });
+
+      document.getElementById('btn-clear-questions').addEventListener('click', () => {
+        state.questions = [];
+        saveState();
+        renderQuestions();
+        showToast('Daftar soal dikosongkan.', 'info');
+      });
+
+      // Export & Import JSON
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Bank_Soal_${currentUser ? currentUser.username : 'GForm'}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (parsed && Array.isArray(parsed.questions)) {
+              state = parsed;
+              saveState();
+              syncSettingsInputs();
+              renderQuestions();
+              showToast('Bank soal JSON berhasil dimuat!', 'success');
+            }
+          } catch (err) {
+            showToast('File JSON tidak valid.', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Modals
+      document.getElementById('btn-open-gas-modal').addEventListener('click', () => openModal('modal-gas'));
+      document.getElementById('btn-open-import-modal').addEventListener('click', () => openModal('modal-import'));
+      document.getElementById('btn-open-keys-modal').addEventListener('click', () => openModal('modal-import-keys'));
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+
+      document.getElementById('btn-test-gas-url').addEventListener('click', async () => {
+        const testUrl = document.getElementById('input-gas-url').value.trim();
+        if (!testUrl.startsWith('https://script.google.com/') || !testUrl.endsWith('/exec')) {
+          showToast('URL harus dimulai https://script.google.com/ dan berakhiran /exec', 'error');
+          return;
+        }
+        try {
+          const r = await fetch(testUrl);
+          const d = await r.json();
+          if (d && d.status === 'ok') showToast('Koneksi Apps Script berhasil & aktif!', 'success');
+          else showToast('URL merespon, tetapi bukan skrip jembatan yang sesuai.', 'error');
+        } catch (e) {
+          showToast('Gagal tes koneksi. Cek akses Deploy = Siapa saja (Anyone) atau buka lewat HTTPS.', 'error');
+        }
+      });
+
+      document.getElementById('btn-save-gas-url').addEventListener('click', () => {
+        saveGasUrl(document.getElementById('input-gas-url').value);
+        showToast('URL Web App Apps Script disimpan!', 'success');
+        closeModal('modal-gas');
+      });
+
+      document.getElementById('btn-copy-gas-bridge').addEventListener('click', () => {
+        copyToClipboard(BRIDGE_CODE, 'Kode jembatan Code.gs disalin!');
+      });
+
+      document.getElementById('btn-process-import').addEventListener('click', () => {
+        const raw = document.getElementById('textarea-bulk-import').value;
+        const parsed = parseBulkText(raw);
+        if (parsed.length === 0) {
+          showToast('Tidak ada soal yang terbaca. Periksa format nomor & opsi.', 'error');
+          return;
+        }
+        state.questions.push(...parsed);
+        saveState();
+        renderQuestions();
+        document.getElementById('textarea-bulk-import').value = '';
+        closeModal('modal-import');
+        showToast(`${parsed.length} soal pilihan ganda berhasil ditambahkan!`, 'success');
+      });
+
+      document.getElementById('input-upload-keys-file').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          document.getElementById('textarea-bulk-keys').value = ev.target.result || '';
+          showToast('File kunci jawaban dimuat. Klik Terapkan untuk menyimpan.', 'info');
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-process-keys').addEventListener('click', () => {
+        const raw = document.getElementById('textarea-bulk-keys').value;
+        const count = applyBulkKeys(raw);
+        if (count === 0) {
+          showToast('Tidak ada kunci yang cocok dengan nomor soal. Periksa formatnya.', 'error');
+          return;
+        }
+        saveState();
+        renderQuestions();
+        closeModal('modal-import-keys');
+        showToast(`Kunci jawaban berhasil diterapkan ke ${count} soal!`, 'success');
+      });
+
+      document.getElementById('btn-generate-form').addEventListener('click', handleGenerateForm);
+
+      // Initialize session
+      loadUsers();
+      refreshMaintenanceBanner();
+      let savedSession = null;
+      try { savedSession = localStorage.getItem(SESSION_KEY); } catch (e) {}
+      if (savedSession) {
+        const u = loadUsers().find(item => item.username === savedSession && item.active);
+        if (u) enterWorkspace(u);
+      }
+      if (window.lucide) window.lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
